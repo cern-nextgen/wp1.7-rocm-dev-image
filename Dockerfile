@@ -11,8 +11,10 @@ LABEL org.opencontainers.image.title="ROCm SDK (AlmaLinux 9)" \
       com.amd.rocm.install-method="packages"
 
 # Layer 1: Cached across all GPU architectures
-RUN dnf install -y dnf-plugins-core epel-release && \
+RUN dnf upgrade -y --setopt=install_weak_deps=False && \
+    dnf install -y dnf-plugins-core epel-release && \
     dnf config-manager --set-enabled crb && \
+    dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo && \
     dnf install -y \
         ca-certificates \
         diffutils \
@@ -20,6 +22,7 @@ RUN dnf install -y dnf-plugins-core epel-release && \
         git \
         gcc \
         gcc-c++ \
+        gh \
         make \
         binutils \
         glibc-devel \
@@ -29,6 +32,7 @@ RUN dnf install -y dnf-plugins-core epel-release && \
         python3-wheel \
         zlib-devel \
         expat-devel \
+        which \
         xz && \
     dnf clean all && \
     rm -rf /var/cache/dnf /var/lib/dnf/history* /var/log/* /root/.cache
