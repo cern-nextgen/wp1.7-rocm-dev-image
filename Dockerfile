@@ -17,6 +17,7 @@ RUN dnf upgrade -y --setopt=install_weak_deps=False && \
     dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo && \
     dnf install -y \
         binutils \
+        cmake \
         ca-certificates \
         diffutils \
         environment-modules \
