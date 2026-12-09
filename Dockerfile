@@ -12,9 +12,9 @@ LABEL org.opencontainers.image.title="ROCm SDK (AlmaLinux 10)" \
 
 # Layer 1: Cached across all GPU architectures
 RUN dnf upgrade -y --setopt=install_weak_deps=False && \
-    dnf install -y dnf5-plugins epel-release && \
-    dnf config-manager setopt crb.enabled=1 && \
-    dnf config-manager addrepo --from-repofile=https://cli.github.com/packages/rpm/gh-cli.repo && \
+    dnf install -y dnf-plugins-core epel-release && \
+    dnf config-manager --set-enabled crb && \
+    dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo && \
     dnf install -y \
         binutils \
         ca-certificates \
@@ -30,11 +30,12 @@ RUN dnf upgrade -y --setopt=install_weak_deps=False && \
         python3-devel \
         python3-pip \
         python3-setuptools \
+        python3-wheel \
         which \
         xz \
         zlib-devel && \
     dnf clean all && \
-    rm -rf /var/cache/dnf /var/lib/dnf/history* /usr/lib/sysimage/libdnf5/transaction_history* /var/log/* /root/.cache
+    rm -rf /var/cache/dnf /var/lib/dnf/history* /var/log/* /root/.cache
 
 # Placed here so changing --build-arg AMDGPU_FAMILY only rebuilds Layer 2
 ENV AMDGPU_FAMILY=${AMDGPU_FAMILY}
@@ -56,7 +57,7 @@ RUN printf '%s\n' \
     fi && \
     dnf install -y ${ROCM_PKGS} && \
     dnf clean all && \
-    rm -rf /var/cache/dnf /var/lib/dnf/history* /usr/lib/sysimage/libdnf5/transaction_history* /var/log/* && \
+    rm -rf /var/cache/dnf /var/lib/dnf/history* /var/log/* && \
     printf '%s\n' \
         "/opt/rocm/lib" \
         "/opt/rocm/lib64" \
